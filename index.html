@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Counseling Feedback - Management Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght=700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Define Color Palette for Easy Changes */
+        :root {
+            --primary-color: #008080; /* Deep Ocean Teal */
+            --secondary-color: #FFC300; /* Vibrant Gold/Yellow */
+            --background-light: #f7f9fb;
+            --background-dark: #eef2f5;
+            --text-dark: #2c3e50;
+            --text-light: #ecf0f1;
+            --border-color: #d1d8df;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --danger-color: #c0392b; /* Red for deletion */
+        }
+
+        /* General Styles */
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: background 0.5s;
+        }
+
+        /* --- Header --- */
+        header {
+            background: var(--primary-color);
+            color: var(--text-light);
+            padding: 40px 20px 20px 20px; /* Reduced bottom padding */
+            text-align: center;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            margin: 0 0 5px 0;
+            font-weight: 600;
+            font-size: 2.2em;
+            letter-spacing: 0.5px;
+            font-family: 'Merriweather', serif;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+            font-size: 1.1em;
+            margin-bottom: 20px; /* Space for dynamic role message */
+        }
+
+        /* --- Logout Button in Header --- */
+        #logoutButton {
+            display: none; /* Hidden by default */
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: background 0.3s, transform 0.1s;
+            position: absolute;
+            top: 15px;
+            right: 20px;
+        }
+        #logoutButton:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* --- Main Content Containers --- */
+        .form-container {
+            /* Hidden until login */
+            display: none; 
+            width: 90%;
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--secondary-color);
+            transition: box-shadow 0.3s;
+        }
+
+        #loginScreen {
+            width: 90%;
+            max-width: 400px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--primary-color);
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .form-container:hover {
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        /* --- Form Elements --- */
+        label {
+            margin-top: 25px;
+            display: block;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        input:not([type="radio"]):not([type="submit"]), select, textarea {
+            width: 100%;
+            padding: 14px;
+            box-sizing: border-box;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+            background: var(--background-dark);
+        }
+
+        input:focus:not([type="radio"]):not([type="submit"]), select:focus, textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(0, 128, 128, 0.3);
+            background: white;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        /* --- Buttons --- */
+        button[type="submit"], #submitButton, .main-button {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-top: 35px;
+            transition: background 0.3s, transform 0.1s, box-shadow 0.3s;
+            box-shadow: 0 5px 10px rgba(0, 128, 128, 0.3);
+        }
+
+        button[type="submit"]:hover, #submitButton:hover, .main-button:hover {
+            background: #006666; /* Darker teal */
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 128, 128, 0.4);
+        }
+        
+        button[type="submit"]:active, #submitButton:active, .main-button:active {
+            transform: translateY(0);
+        }
+
+        /* Clear All Reviews Button (Danger Action) */
+        #clearAllReviewsBtn {
+            display: none; /* Hidden by default */
+            width: auto;
+            padding: 10px 20px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            margin-left: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: background 0.3s, transform 0.1s;
+        }
+        
+        #clearAllReviewsBtn:hover {
+            background: #a93226; /* Darker red */
+            transform: translateY(-1px);
+        }
+        
+        /* Sample Feedback Button (Secondary Action) */
+        #generateSampleBtn {
+            width: auto;
+            padding: 8px 18px;
+            background: var(--secondary-color);
+            color: var(--text-dark);
+            font-size: 0.9em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        #generateSampleBtn:hover {
+            background: #ffdb58; /* Lighter gold */
+            transform: translateY(-1px);
+        }
+        
+        /* --- Headings for Sections --- */
+        h2 {
+            text-align: center;
+            margin: 40px 0 20px 0;
+            color: var(--primary-color);
+            font-weight: 600;
+            border-bottom: 3px solid var(--secondary-color);
+            display: inline-block;
+            padding-bottom: 8px;
+            font-size: 1.8em;
+        }
+        .h2-container {
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Feedback List Items --- */
+        .feedback-list {
+            width: 90%;
+            max-width: 700px;
+            margin: 20px auto;
+        }
+
+        .feedback-item {
+            position: relative;
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            border-left: 6px solid var(--secondary-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feedback-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .feedback-item h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+            font-size: 1.3em;
+            font-weight: 600;
+            padding-bottom: 5px;
+        }
+
+        .feedback-item p {
+            margin: 6px 0;
+            font-size: 1em;
+        }
+
+        .feedback-item strong {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        /* Style for the displayed star rating in the list */
+        .rating-display {
+             color: var(--secondary-color); 
+             font-size: 1.2em;
+             letter-spacing: 2px;
+             display: inline-block;
+             margin-right: 10px;
+        }
+        
+        /* Style for the individual delete button on each review */
+        .delete-review-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.85em;
+            opacity: 0.7;
+            transition: opacity 0.2s, background 0.2s;
+            display: none;
+        }
+        .delete-review-btn:hover {
+            opacity: 1;
+            background: #a93226;
+        }
+
+        .feedback-item small {
+            display: block;
+            margin-top: 15px;
+            color: #95a5a6;
+            font-size: 0.85em;
+            text-align: right;
+            border-top: 1px dashed #ecf0f1;
+            padding-top: 5px;
+        }
+
+        /* --- Login Screen Specifics --- */
+        #loginScreen h2 {
+            color: var(--text-dark);
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 2em;
+        }
+        .error-message {
+            color: var(--error-color);
+            margin-top: 15px;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        /* --- STAR RATING STYLES (Input) --- */
+        .rating-stars {
+            display: inline-block;
+            direction: rtl; 
+            margin-top: 10px;
+        }
+        
+        .rating-stars input {
+            display: none;
+        }
+
+        .rating-stars label {
+            display: inline-block;
+            cursor: pointer;
+            width: 35px; 
+            height: 35px;
+            font-size: 35px;
+            line-height: 1;
+            color: #bdc3c7;
+            margin: 0;
+            transition: color 0.2s;
+        }
+
+        .rating-stars label:hover,
+        .rating-stars label:hover ~ label {
+            color: var(--secondary-color); 
+        }
+
+        .rating-stars input:checked ~ label {
+            color: var(--secondary-color);
+        }
+        
+        /* Utility for aligning label and small button */
+        .label-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+            font-size: 0.95em;
+            background: var(--primary-color);
+            margin-top: 50px;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Professional Career Guidance Feedback</h1>
+        <p id="userRoleMessage">Review existing submissions below. Log in to access the submission and management tools.</p>
+        <button type="button" id="logoutButton">Log Out</button>
+    </header>
+    
+    <div class="h2-container">
+        <h2>Recent Submissions</h2>
+        <button type="button" id="clearAllReviewsBtn">🗑️ Clear All Reviews</button>
+    </div>
+
+    <div class="feedback-list" id="feedbackList"></div>
+    
+    <div id="loginScreen">
+        <div id="loginFormContainer">
+            <h2>🔐 Secure Access Required</h2>
+            <p style="color: #555; margin-bottom: 20px;">Please enter your credentials to proceed to the feedback submission area.</p>
+            <form id="loginForm">
+                <label for="username">Role Username</label>
+                <input type="text" id="username" required placeholder="counselor or director">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="Enter password">
+                
+                <p class="error-message" id="loginError" style="display:none;">Invalid credentials. Please try again.</p>
+
+                <button type="submit" class="main-button">Log In</button>
+            </form>
+            <p style="margin-top: 25px; font-size: 1em; color: var(--primary-color); font-weight: 500;">
+                **For authorized access, please contact your System Administrator or a designated Counselor.**
+            </p>
+        </div>
+    </div>
+
+
+    <section class="form-container" id="feedbackFormContainer">
+        <div class="h2-container" style="margin-top: 0; padding-top: 0; justify-content: center;">
+            <h2 style="border-bottom: 3px solid var(--success-color); color: var(--success-color);">✨ New Feedback Submission</h2>
+        </div>
+        
+        <form id="feedbackForm">
+            <label for="name">Student Name</label>
+            <input type="text" id="name" name="name" required placeholder="Enter student's full name">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="contact@example.com">
+
+            <label for="grade">Grade / Class</label>
+            <input type="text" id="grade" name="grade" required placeholder="E.g., 10th Grade, College Freshman">
+
+            <label>Session Rating (1 to 5 Stars)</label>
+            <div class="rating-stars">
+                <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="Excellent (5 stars)">★</label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="Good (4 stars)">★</label>
+                <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="Average (3 stars)">★</label>
+                <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="Poor (2 stars)">★</label>
+                <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="Unsatisfactory (1 star)">★</label>
+            </div>
+
+            <div class="label-group">
+                <label for="feedback" style="margin-top: 0;">Detailed Feedback / Suggestions</label>
+                <button type="button" id="generateSampleBtn">Generate Sample Feedback 📝</button>
+            </div>
+            <textarea id="feedback" name="feedback" rows="5" required placeholder="Share the student's experience, what was most helpful, and suggestions for improvement."></textarea>
+            <button type="submit" id="submitButton">Submit Professional Feedback</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>A Product of Professional Counseling Services | &copy; 2025</p>
+    </footer>
+
+
+    <script>
+        const feedbackListDiv = document.getElementById("feedbackList");
+        const loginScreen = document.getElementById("loginScreen");
+        const feedbackFormContainer = document.getElementById("feedbackFormContainer");
+        const detailedFeedbackBox = document.getElementById("feedback");
+        const generateSampleBtn = document.getElementById("generateSampleBtn");
+        const clearAllReviewsBtn = document.getElementById("clearAllReviewsBtn");
+        const userRoleMessage = document.getElementById("userRoleMessage");
+        const logoutButton = document.getElementById("logoutButton");
+
+        let userRole = null; // Stores the role of the logged-in user ('director' or 'counselor')
+
+        // --- LOGIN CREDENTIALS (REMAIN HARDCODED IN JS FOR DEMO FUNCTIONALITY) ---
+        const DIRECTOR_USERNAME = "nothing";
+        const DIRECTOR_PASSWORD = "just"; 
+        const COUNSELOR_USERNAME = "Harsh";
+        const COUNSELOR_PASSWORD = "Harsh18"; 
+        // ----------------------------------
+
+        // Initial default message
+        const DEFAULT_HEADER_MESSAGE = "Review existing submissions below. Log in to access the submission and management tools.";
+        
+        // Sample Feedback Sentences
+        const SAMPLE_FEEDBACKS = [
+            "The counselor provided clear steps for my career path. I feel much more confident about my university applications now.",
+            "I found the self-assessment tools extremely helpful in identifying my key strengths and interests. The resources shared were excellent.",
+            "The session was insightful, but I wish we had spent more time discussing post-graduate options in creative fields.",
+            "The advisor was very professional and patient. My biggest takeaway was the advice on networking and building a LinkedIn profile.",
+            "A good, average session. I received the basic information expected, but nothing particularly personalized or groundbreaking.",
+            "The focus on transferable skills was the most valuable part. It helped me connect my academic major to several viable job roles.",
+            "Highly recommended! The guidance helped me resolve the conflict between two different career options I was considering.",
+            "The materials provided were overwhelming; a simpler, step-by-step guide would be better. The advice on resume building was solid, though.",
+            "I now have a much clearer understanding of the industry landscape. The counselor's personal anecdotes were very relatable and encouraging.",
+            "Very poor communication regarding the initial appointment time. The actual counseling was decent, focusing mostly on entry-level salary expectations.",
+            "It helped me discover a career path I hadn't even considered. The research methods suggested were practical and easy to follow."
+        ];
+
+        // --- SCRIPT FOR SAMPLE FEEDBACK ---
+        generateSampleBtn.addEventListener('click', function() {
+            const randomIndex = Math.floor(Math.random() * SAMPLE_FEEDBACKS.length);
+            detailedFeedbackBox.value = SAMPLE_FEEDBACKS[randomIndex];
+        });
+
+        // --- LOGOUT FUNCTION ---
+        logoutButton.addEventListener('click', logoutUser);
+        
+        function logoutUser() {
+            userRole = null;
+            
+            // 1. Hide form and management buttons
+            feedbackFormContainer.style.display = 'none';
+            clearAllReviewsBtn.style.display = 'none';
+            logoutButton.style.display = 'none';
+            
+            // 2. Hide all individual delete buttons
+            document.querySelectorAll('.delete-review-btn').forEach(btn => {
+                btn.style.display = 'none';
+            });
+
+            // 3. Show login screen
+            loginScreen.style.display = 'block';
+            loginScreen.style.opacity = '1';
+            
+            // 4. Reset header message
+            userRoleMessage.innerHTML = DEFAULT_HEADER_MESSAGE;
+            
+            // 5. Clear inputs (optional)
+            document.getElementById("loginForm").reset();
+
+            alert("You have been successfully logged out.");
+        }
+
+
+        // --- SCRIPT FOR DELETING ALL REVIEWS ---
+        clearAllReviewsBtn.addEventListener('click', function() {
+            if (userRole === 'director' && confirm("Are you sure you want to permanently delete ALL stored student reviews? This action cannot be undone.")) {
+                localStorage.removeItem("studentFeedbacks");
+                feedbackListDiv.innerHTML = '<p style="text-align:center; color:#555; margin-top: 30px;">All reviews have been successfully cleared. Try submitting a new one!</p>';
+                alert("All stored reviews have been deleted.");
+            } else if (userRole !== 'director') {
+                 alert("Access Denied: Only directors can clear all reviews.");
+            }
+        });
+
+        // --- SCRIPT FOR DELETING INDIVIDUAL REVIEW ---
+        function deleteReview(rawTime) {
+            if (userRole !== 'director') {
+                alert("Access Denied: Only directors can delete individual reviews.");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to delete this specific review?")) {
+                return;
+            }
+
+            let feedbackList = JSON.parse(localStorage.getItem("studentFeedbacks")) || [];
+            
+            const updatedList = feedbackList.filter(item => item.rawTime !== rawTime);
+            
+            localStorage.setItem("studentFeedbacks", JSON.stringify(updatedList));
+
+            const deletedElement = document.getElementById(`review-${rawTime}`);
+            if (deletedElement) {
+                deletedElement.remove();
+            }
+
+            if (updatedList.length === 0) {
+                 feedbackListDiv.innerHTML = '<p style="text-align:center; color:#555; margin-top: 30px;">No reviews found. Log in and submit one to see it here.</p>';
+            }
+        }
+
+
+        // --- LOGIN SCRIPT ---
+        document.getElementById("loginForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const loginError = document.getElementById("loginError");
+
+            if (username === DIRECTOR_USERNAME && password === DIRECTOR_PASSWORD) {
+                userRole = 'director';
+            } else if (username === COUNSELOR_USERNAME && password === COUNSELOR_PASSWORD) {
+                userRole = 'counselor';
+            } else {
+                userRole = null;
+            }
+
+
+            if (userRole) {
+                // SUCCESSFUL LOGIN
+                loginError.style.display = 'none'; 
+                userRoleMessage.innerHTML = `Welcome back, **${userRole.toUpperCase()}**! Ready for feedback submissions.`;
+                
+                // 1. Hide login screen
+                loginScreen.style.opacity = '0'; 
+                
+                setTimeout(() => {
+                    loginScreen.style.display = 'none'; 
+                    
+                    // 2. Make the form container visible and fade in
+                    feedbackFormContainer.style.display = 'block'; 
+                    feedbackFormContainer.style.opacity = '0';
+                    setTimeout(() => {
+                        feedbackFormContainer.style.opacity = '1';
+                    }, 50);
+
+                    // 3. Show Logout button
+                    logoutButton.style.display = 'inline-block';
+
+                    // 4. Show Director buttons if applicable
+                    if (userRole === 'director') {
+                        clearAllReviewsBtn.style.display = 'inline-block';
+                        // Show all individual delete buttons on existing reviews
+                        document.querySelectorAll('.delete-review-btn').forEach(btn => {
+                            btn.style.display = 'inline-block';
+                        });
+                    } else {
+                         // If counselor logs in, ensure delete buttons are hidden (if they were showing for director)
+                         document.querySelectorAll('.delete-review-btn').forEach(btn => {
+                            btn.style.display = 'none';
+                        });
+                    }
+
+                }, 300);
+
+            } else {
+                // FAILED LOGIN
+                loginError.style.display = 'block';
+                const loginContainer = document.getElementById("loginFormContainer");
+                loginContainer.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(-5px)' },
+                    { transform: 'translateX(5px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 300, easing: 'ease-in-out' });
+            }
+        });
+
+        // --- FEEDBACK LIST MANAGEMENT ---
+        
+        // Load stored feedback on page refresh
+        window.onload = function () {
+            const storedFeedback = JSON.parse(localStorage.getItem("studentFeedbacks")) || [];
+            
+            if (storedFeedback.length === 0) {
+                 feedbackListDiv.innerHTML = '<p style="text-align:center; color:#555; margin-top: 30px;">No reviews found. Log in and submit one to see it here.</p>';
+            } else {
+                 storedFeedback.sort((a, b) => new Date(b.rawTime) - new Date(a.rawTime)); 
+                 // Initial load: isDirectorLoggedIn is false (userRole is null)
+                 storedFeedback.forEach(data => showFeedbackOnScreen(data, false)); 
+            }
+        };
+
+        function getStarsOutput(rating) {
+            const ratingNumber = parseInt(rating, 10);
+            return '★'.repeat(ratingNumber) + '☆'.repeat(5 - ratingNumber);
+        }
+
+        // Function to create and display a single feedback item
+        function showFeedbackOnScreen(data, isDirectorLoggedIn) {
+            const div = document.createElement("div");
+            div.className = "feedback-item";
+            div.id = `review-${data.rawTime}`; 
+            
+            const starsOutput = getStarsOutput(data.rating);
+            
+            // Delete button visibility is controlled by the isDirectorLoggedIn flag passed in
+            const deleteButtonHtml = `
+                <button class="delete-review-btn" 
+                        onclick="deleteReview(${data.rawTime})"
+                        style="display: ${isDirectorLoggedIn ? 'inline-block' : 'none'};">
+                    Delete
+                </button>
+            `;
+
+            div.innerHTML = `
+                ${deleteButtonHtml}
+                <h3>${data.name} <span style="font-weight:400; color:#888;">(${data.grade})</span></h3>
+                <p><strong>Rating:</strong> <span class="rating-display">${starsOutput}</span> (${data.rating} / 5)</p>
+                <p><strong>Feedback:</strong> ${data.feedback}</p>
+                <p><small><strong>Submitted:</strong> ${data.time}</small></p>
+            `;
+
+            feedbackListDiv.appendChild(div);
+        }
+
+        document.getElementById("feedbackForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            
+            if (!userRole) {
+                alert("Error: You must be logged in to submit a review.");
+                return;
+            }
+
+            const selectedRating = document.querySelector('input[name="rating"]:checked');
+            if (!selectedRating) {
+                alert("Please select a star rating.");
+                return;
+            }
+
+            const currentTime = new Date();
+            const data = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                grade: document.getElementById("grade").value,
+                rating: selectedRating.value, 
+                feedback: document.getElementById("feedback").value,
+                time: currentTime.toLocaleString(),
+                rawTime: currentTime.getTime()
+            };
+
+            let feedbackList = JSON.parse(localStorage.getItem("studentFeedbacks")) || [];
+            
+            if (feedbackList.length === 0) {
+                feedbackListDiv.innerHTML = '';
+            }
+
+            feedbackList.push(data);
+            localStorage.setItem("studentFeedbacks", JSON.stringify(feedbackList));
+
+            prependFeedback(data);
+
+            document.getElementById("feedbackForm").reset();
+        });
+
+        // Function to prepend new feedback (uses the current userRole status)
+        function prependFeedback(data) {
+            const div = document.createElement("div");
+            div.className = "feedback-item";
+            div.id = `review-${data.rawTime}`; 
+
+            const starsOutput = getStarsOutput(data.rating);
+            const isDirectorLoggedIn = userRole === 'director'; 
+
+            const deleteButtonHtml = `
+                <button class="delete-review-btn" 
+                        onclick="deleteReview(${data.rawTime})"
+                        style="display: ${isDirectorLoggedIn ? 'inline-block' : 'none'};">
+                    Delete
+                </button>
+            `;
+
+            div.innerHTML = `
+                ${deleteButtonHtml}
+                <h3>${data.name} <span style="font-weight:400; color:#888;">(${data.grade})</span></h3>
+                <p><strong>Rating:</strong> <span class="rating-display">${starsOutput}</span> (${data.rating} / 5)</p>
+                <p><strong>Feedback:</strong> ${data.feedback}</p>
+                <p><small><strong>Submitted:</strong> ${data.time}</small></p>
+            `;
+
+            feedbackListDiv.prepend(div);
+        }
+        
+        // Expose functions globally
+        window.deleteReview = deleteReview; 
+        window.logoutUser = logoutUser;
+    </script>
+
+</body>
+</html>
